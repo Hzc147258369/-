@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        font-size: 0;
+        font: 16px / 1.5 PingFang SC, Source Han Sans CN, Microsoft YaHei, Heiti SC, tahoma, arial, Hiragino Sans GB, "\5B8B\4F53", sans-serif;
+        list-style: none;
+        text-decoration: none;
+    }
+
+    .work {
+
+        width: 800px;
+        height: 500px;
+        margin: 0 auto;
+        border: 2px blue solid;
+        margin-top: 30px;
+        border-radius: 20px;
+    }
+
+    .nav {
+        text-indent: 2em;
+        width: 800px;
+        height: 60px;
+    }
+
+
+    .hunt {
+        float: right;
+        width: 500px;
+
+    }
+
+    .song {
+        float: left;
+        text-indent: 2em;
+        width: 300px;
+        height: 300px;
+        list-style: none;
+        max-width: 300px;
+        /* 固定容器宽度，触发文字溢出 */
+    }
+
+    .cd {
+        display: inline-block;
+        width: 300px;
+        height: 380px;
+
+    }
+
+    .comment {
+        float: right;
+        width: 190px;
+    }
+
+    audio {
+        width: 800px;
+    }
+
+    /* 搜索框样式 */
+    input[type="text"] {
+        padding: 11px 16px;
+        width: 280px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px 0 0 8px;
+        font-size: 15px;
+        transition: border-color 0.2s ease;
+    }
+
+    /* 搜索框聚焦状态 */
+    input[type="text"]:focus {
+        border-color: #3b82f6;
+        outline: none;
+    }
+
+    /* 搜索按钮样式 */
+    button {
+        padding: 13px 22px;
+        background-color: #3b82f6;
+        color: white;
+        border: none;
+        border-radius: 0 8px 8px 0;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    /* 按钮悬停样式 */
+    button:hover {
+        background-color: #2563eb;
+    }
+
+    /* 按钮点击样式 */
+    button:active {
+        background-color: #1d4ed8;
+        transform: translateY(1px);
+    }
+
+    /* 组合样式调整 */
+    input[type="text"]+button {
+        margin-left: -2px;
+        vertical-align: middle;
+    }
+
+    /* 占位符样式 */
+    input[type="text"]::placeholder {
+        color: #9ca3af;
+    }
+
+    li {
+        width: 290px;
+        height: 34px;
+        margin-bottom: 5px;
+        border-bottom: 0;
+        border-radius: 10px;
+        line-height: 34px;
+    }
+
+    li:hover {
+        background-color: rgb(193, 219, 248);
+    }
+
+
+    img {
+        width: 300px;
+        height: 380px;
+    }
+
+    .song li {
+        /* 核心：限制宽度 + 隐藏溢出内容 */
+        width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        /* 文字不换行 */
+        position: relative;
+        cursor: pointer;
+    }
+</style>
+
+<body>
+    <div class="work">
+        <div class="nav">
+            <img src="#" alt="#">
+            <div class="hunt">
+                <input type="text" v-model="value" @keydown.enter="search"><button @click="search">搜索</button>
+            </div>
+        </div>
+        <div>
+            <ul class="song">
+                <li v-for="(songItem, index) in song" @click="searcha(index)">{{ songItem.song }}
+                </li>
+            </ul>
+            <div class="cd">
+                <img :src="cover">
+            </div>
+            <div class="comment">
+                <p>{{singer}}</p>
+                <p>{{alvum}}</p>
+                <p>{{time}}</p>
+                <p>{{pay}}</p>
+                <p>{{interval}}</p>
+            </div>
+            <audio src="#" controls></audio>
+            <!-- <video id="mvPlayer" controls style="display: none;"> -->
+                <!-- 您的浏览器不支持视频播放 -->
+            <!-- </video> -->
+        </div>
+
+
+    </div>
+
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/2.1.8/vue.min.js"></script>
+    <script>
+        var work = new Vue({
+            el: ".work",
+            data: {
+                song: [],
+                value: '周杰伦',
+                singer: '',
+                alvum: '',
+                time: '',
+                pay: '',
+                interval: '',
+                cover: '',
+                vid: '',
+            },
+            methods: {
+                search: function () {
+                    const vm = this;
+                    axios.get(`https://api.vkeys.cn/v2/music/tencent?word=${vm.value}`)
+                        .then(response => {
+                            vm.song = response.data.data
+                            // 处理返回的歌曲数据
+                        })
+
+                    if (vm.value === '') {
+                        vm.song = []
+                        vm.value = ''
+                        vm.singer = ''
+                        vm.alvum = ''
+                        vm.time = ''
+                        vm.pay = ''
+                        vm.interval = ''
+                        vm.cover = ''
+                    }
+
+
+                },
+                searcha: function (index) {
+                    if (this.value !== this.value) {
+                        this.singer = "作者 : " + this.song[index].singer
+                    } else { this.singer = '' }
+                    if (this.song[index].album !== '') {
+                        this.alvum = "专辑名 : " + this.song[index].album
+                    } else { this.album = '' }
+                    if (this.song[index].timealbum !== '') {
+                        this.time = '发布时间 : ' + this.song[index].time
+                    } else { this.time = '' }
+                    if (this.song[index].pay !== '') {
+                        this.pay = '歌曲种类 : ' + this.song[index].pay
+                    } else { this.pay = '' }
+                    if (this.song[index].interval !== '') {
+                        this.interval = '时长 : ' + this.song[index].interval
+                    } else { this.interval = '' }
+                    // 获取图片
+                    if (this.song[index].cover !== '') {
+                        this.cover = this.song[index].cover
+                    } else { this.cover = '' }
+
+                    this.id = this.song[index].id
+
+                    axios.get(` https://api.vkeys.cn/v2/music/tencent?id=${this.id}`)
+                        .then(response => {
+
+                            if (response.data.code === 200) {
+                                const playUrl = response.data.data.url;
+                                document.querySelector('audio').src = playUrl;
+                            }
+                        })
+                    // this.vid = this.song[index].vid
+                    // 调用接口后，从返回的歌曲列表中筛选目标MV
+                    // axios.get(`https://api.vkeys.cn/v2/music/tencent?word=${encodeURIComponent(this.value)}&vid=${this.song[index].vid}`)
+                    //     .then(response => {
+                    //         if (response.data.code === 200) {
+                    //             const songList = response.data.data;
+                    //             // 1. 从列表中找到vid匹配的项（周杰伦《晴天》）
+                    //             const targetSong = songList.find(item => item.vid === this.song[index].vid);
+                    //             if (targetSong) {
+                    //                 console.log("找到目标歌曲：", targetSong);
+                    //                 // 2. 用该歌曲的id请求播放链接（包括MV）
+                    //                 axios.get(`https://api.vkeys.cn/v2/music/tencent?id=${Number(targetSong.id)}`)
+                    //                     .then(mvResponse => {
+                    //                         if (mvResponse.data.code === 200 && mvResponse.data.data.url) {
+                    //                             // 3. 赋值给video标签播放
+                    //                             const videoElement = document.querySelector('video');
+                    //                             videoElement.src = mvResponse.data.data.url;
+                    //                             videoElement.style.display = 'block';
+                    //                         } else {
+                    //                             alert('该MV无播放权限或已下架');
+                    //                         }
+                    //                     });
+                    //             } else {
+                    //                 alert('未找到对应的MV资源');
+                    //             }
+                    //         }
+                    //     })
+                    //     .catch(error => {
+                    //         console.error("请求错误：", error);
+                    //     });
+
+                }
+            }
+        })
+
+    </script>
+
+</body>
+
+</html>
